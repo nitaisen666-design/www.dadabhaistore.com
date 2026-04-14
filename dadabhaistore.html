@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dada Bhai Store Management</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f6f9; margin: 0; padding: 0; }
+        
+        /* Utility */
+        .hidden { display: none !important; }
+        .btn-primary { background-color: #003366; color: white; border: none; padding: 10px 15px; cursor: pointer; border-radius: 6px; font-weight: bold; }
+        .btn-success { background-color: #27ae60; color: white; border: none; padding: 10px 15px; cursor: pointer; border-radius: 6px; font-weight: bold; }
+        .btn-danger { background-color: #e74c3c; color: white; border: none; padding: 10px 15px; cursor: pointer; border-radius: 6px; font-weight: bold; transition: 0.3s;}
+        .btn-warning { background-color: #f39c12; color: white; border: none; padding: 10px 15px; cursor: pointer; border-radius: 6px; font-weight: bold; }
+        
+        .btn-primary:hover { background-color: #002244; }
+        .btn-success:hover { background-color: #219653; }
+        .btn-danger:hover { background-color: #c0392b; transform: scale(1.02); }
+        
+        input, select { padding: 10px; border: 1px solid #ccc; border-radius: 6px; margin-bottom: 10px; width: 100%; box-sizing: border-box; font-size: 14px;}
+        input:focus, select:focus { border-color: #003366; outline: none; }
+        
+        /* Navbar (Updated with Time) */
+        .navbar { background-color: #003366; color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
+        .navbar h2 { margin: 0; font-size: 22px; font-weight: bold; letter-spacing: 1px;}
+        .nav-right { display: flex; align-items: center; gap: 15px; }
+        .live-clock { background: rgba(255, 255, 255, 0.15); padding: 8px 15px; border-radius: 6px; font-size: 15px; font-weight: bold; letter-spacing: 0.5px; }
+
+        /* Login Section */
+        #loginSection { display: flex; justify-content: center; align-items: center; height: 100vh; }
+        .login-card { background-color: #fff; width: 100%; max-width: 450px; padding: 40px 30px; border-radius: 12px; box-shadow: 0 8px 25px rgba(0,0,0,0.1); text-align: center; }
+        .store-logo { width: 160px; height: auto; margin: 0 auto 20px auto; display: block; object-fit: contain; }
+        .store-title { color: #003366; font-size: 28px; font-weight: bold; margin-bottom: 25px; margin-top:0; }
+
+        /* Grid Layouts */
+        .container { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+        .tools-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 25px; margin-bottom: 20px; }
+        
+        /* Main Category Cards Design */
+        .main-category { padding: 40px 20px; border-radius: 15px; color: white; text-align: center; cursor: pointer; transition: 0.3s ease; box-shadow: 0 8px 20px rgba(0,0,0,0.15); position: relative; overflow: hidden; }
+        .main-category:hover { transform: translateY(-8px); box-shadow: 0 15px 30px rgba(0,0,0,0.25); }
+        .cat-business { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); }
+        .cat-official { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+        .cat-ai { background: linear-gradient(135deg, #8E2DE2 0%, #4A00E0 100%); }
+        .main-category .cat-icon { font-size: 65px; margin-bottom: 15px; text-shadow: 2px 2px 10px rgba(0,0,0,0.2);}
+        .main-category h2 { margin: 0; font-size: 24px; text-transform: uppercase; letter-spacing: 1.5px; text-shadow: 1px 1px 3px rgba(0,0,0,0.3);}
+
+        /* ================= NEW COLORFUL SUB-TOOL CARDS ================= */
+        .card-link { text-decoration: none; display: block; height: 100%; }
+        
+        .tool-card { padding: 30px 20px; border-radius: 15px; color: white; text-align: center; cursor: pointer; transition: transform 0.3s ease, box-shadow 0.3s ease; height: 100%; box-sizing: border-box; box-shadow: 0 6px 15px rgba(0,0,0,0.15); position: relative; overflow: hidden; }
+        .tool-card:hover { transform: translateY(-8px); box-shadow: 0 15px 25px rgba(0,0,0,0.3); }
+        
+        /* Icon Circle Design */
+        .icon-circle { width: 75px; height: 75px; background: rgba(255, 255, 255, 0.25); border-radius: 50%; display: flex; justify-content: center; align-items: center; margin: 0 auto 15px auto; font-size: 38px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); border: 2px solid rgba(255,255,255,0.4); }
+
+        .tool-card h3 { margin: 10px 0 5px 0; font-size: 22px; text-shadow: 1px 1px 3px rgba(0,0,0,0.3); }
+        .tool-card p { color: rgba(255,255,255,0.9); font-size: 14px; margin: 0; font-weight: 500;}
+
+        /* Unique Gradients for Sub-Tools */
+        .bg-memo { background: linear-gradient(135deg, #00b09b 0%, #96c93d 100%); } 
+        .bg-list { background: linear-gradient(135deg, #f2709c 0%, #ff9472 100%); } 
+        .bg-loan { background: linear-gradient(135deg, #00c6ff 0%, #0072ff 100%); } 
+        .bg-calc { background: linear-gradient(135deg, #8E2DE2 0%, #4A00E0 100%); } 
+        .bg-calendar { background: linear-gradient(135deg, #ff9966 0%, #ff5e62 100%); } /* New Calendar Color */
+
+        .bg-voter { background: linear-gradient(135deg, #141E30 0%, #243B55 100%); } 
+        .bg-aadhaar { background: linear-gradient(135deg, #cb2d3e 0%, #ef473a 100%); } 
+        .bg-pan { background: linear-gradient(135deg, #f12711 0%, #f5af19 100%); } 
+        .bg-ration { background: linear-gradient(135deg, #2193b0 0%, #6dd5ed 100%); } 
+
+        .bg-studio { background: linear-gradient(135deg, #667db6 0%, #0082c8 100%); } 
+        .bg-gemini { background: linear-gradient(135deg, #373B44 0%, #4286f4 100%); } 
+        .bg-chatgpt { background: linear-gradient(135deg, #1D976C 0%, #93F9B9 100%); } 
+        .bg-facebook { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); } 
+
+        /* Header Styles */
+        .section-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #003366; padding-bottom: 12px; margin-bottom: 30px; }
+        .section-header h2 { color: #003366; margin: 0; font-size: 26px; }
+
+        /* Table Design */
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.05);}
+        th, td { border: 1px solid #eee; padding: 15px; text-align: center; }
+        th { background-color: #003366; color: white; border: none; }
+
+        /* Cash Memo Layout */
+        .memo-header { background: white; padding: 25px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .memo-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr auto; gap: 12px; align-items: end; background: #f8fafc; padding: 20px; border-radius: 10px; margin-bottom: 20px; border: 1px solid #e2e8f0;}
+        
+        /* Full Screen Calculator */
+        #calcPopup { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+        .calc-body { background: #1a1a1a; padding: 25px; border-radius: 15px; width: 90%; max-width: 380px; box-shadow: 0 10px 40px rgba(0,0,0,0.5);}
+        .calc-display { width: 100%; height: 90px; font-size: 45px; text-align: right; margin-bottom: 25px; background: #333; border: none; padding: 15px; box-sizing: border-box; border-radius: 10px; color: #fff; }
+        .calc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; }
+        .calc-keys button { padding: 20px; font-size: 26px; border: none; border-radius: 10px; cursor: pointer; background: #444; color: white; transition: 0.2s; font-weight: bold;}
+        .calc-keys button:active { transform: scale(0.92); }
+        .calc-keys button.op { background: #ff9f43; color: white; }
+        .calc-keys button.clear { background: #ff4757; grid-column: span 2; }
+        .calc-keys button.equal { background: #2ed573; grid-column: span 2; }
+
+        /* Footer Back Button */
+        .bottom-back-btn { text-align: center; margin-top: 40px; border-top: 2px dashed #ccc; padding-top: 25px; }
+
+        /* Print Settings */
+        @media print {
+            body * { visibility: hidden; }
+            #cashMemoSection, #cashMemoSection * { visibility: visible; }
+            #cashMemoSection { position: absolute; left: 0; top: 0; width: 100%; }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. Login Section -->
+    <div id="loginSection">
+        <div class="login-card">
+            <h1 class="store-title">DADA BHAI STORE</h1>
+            <img src="https://www.image2url.com/r2/default/images/1776151804501-484f3c34-df88-4fe1-ad0f-1dfa819cc865.png" alt="Logo" class="store-logo">
+            <form id="loginForm">
+                <input type="text" id="userId" placeholder="Enter User ID" required>
+                <input type="password" id="password" placeholder="Enter Password" required>
+                <button type="submit" class="btn-success" style="width: 100%; padding: 12px; font-size: 16px;">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main App Wrap -->
+    <div id="appSection" class="hidden">
+        <!-- Navbar with Live Clock & Logout -->
+        <div class="navbar">
+            <h2>DADA BHAI STORE</h2>
+            <div class="nav-right">
+                <div id="liveClock" class="live-clock">Loading Time...</div>
+                <button class="btn-danger" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <!-- ================= MAIN DASHBOARD (3 CATEGORIES) ================= -->
+        <div id="mainDashboardView" class="container">
+            <div class="section-header">
+                <h2>MAIN DASHBOARD</h2>
+            </div>
+            <div class="tools-grid">
+                <div class="main-category cat-business" onclick="openCategory('businessMenuView')">
+                    <div class="cat-icon">💼</div>
+                    <h2>BUSINESS TOOLS</h2>
+                </div>
+                <div class="main-category cat-official" onclick="openCategory('officialMenuView')">
+                    <div class="cat-icon">🏛️</div>
+                    <h2>OFFICIAL TOOLS</h2>
+                </div>
+                <div class="main-category cat-ai" onclick="openCategory('aiMenuView')">
+                    <div class="cat-icon">🚀</div>
+                    <h2>AI & WEB TOOLS</h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= CATEGORY 1: BUSINESS TOOLS MENU ================= -->
+        <div id="businessMenuView" class="container hidden">
+            <div class="section-header">
+                <h2>💼 BUSINESS TOOLS</h2>
+            </div>
+            <div class="tools-grid">
+                <div class="tool-card bg-memo" onclick="showTool('cashMemoSection', 'businessMenuView')">
+                    <div class="icon-circle">📝</div>
+                    <h3>Cash Memo</h3>
+                    <p>Create & Save Customer Bills</p>
+                </div>
+                <div class="tool-card bg-list" onclick="showTool('billListSection', 'businessMenuView')">
+                    <div class="icon-circle">📂</div>
+                    <h3>Bill List</h3>
+                    <p>View, Download & Delete</p>
+                </div>
+                <div class="tool-card bg-loan" onclick="showTool('loanSection', 'businessMenuView')">
+                    <div class="icon-circle">💰</div>
+                    <h3>Loan Interest</h3>
+                    <p>Calculate EMI & Interest</p>
+                </div>
+                <div class="tool-card bg-calc" onclick="openCalculator()">
+                    <div class="icon-circle">🧮</div>
+                    <h3>Calculator</h3>
+                    <p>Full Screen Calculator</p>
+                </div>
+                <!-- NEW CALENDAR BUTTON -->
+                <div class="tool-card bg-calendar" onclick="showTool('calendarSection', 'businessMenuView')">
+                    <div class="icon-circle">📅</div>
+                    <h3>Calendar</h3>
+                    <p>English & Bengali Calender</p>
+                </div>
+            </div>
+            <!-- Back Button at the Bottom (Red) -->
+            <div class="bottom-back-btn">
+                <button class="btn-danger" style="padding: 12px 35px; font-size: 16px;" onclick="showMainDashboard()">← Back to Home</button>
+            </div>
+        </div>
+
+        <!-- ================= CATEGORY 2: OFFICIAL TOOLS MENU ================= -->
+        <div id="officialMenuView" class="container hidden">
+            <div class="section-header">
+                <h2>🏛️ OFFICIAL TOOLS</h2>
+            </div>
+            <div class="tools-grid">
+                <a href="https://ceowestbengal.nic.in/" target="_blank" class="card-link">
+                    <div class="tool-card bg-voter"><div class="icon-circle">🗳️</div><h3>Voter Card</h3><p>Govt Portal (WB)</p></div>
+                </a>
+                <a href="https://myaadhaar.uidai.gov.in/" target="_blank" class="card-link">
+                    <div class="tool-card bg-aadhaar"><div class="icon-circle">🆔</div><h3>Aadhaar Card</h3><p>UIDAI Portal</p></div>
+                </a>
+                <a href="https://www.onlineservices.nsdl.com/paam/endUserRegisterContact.html" target="_blank" class="card-link">
+                    <div class="tool-card bg-pan"><div class="icon-circle">💳</div><h3>PAN Card</h3><p>NSDL Portal</p></div>
+                </a>
+                <a href="https://food.wb.gov.in/" target="_blank" class="card-link">
+                    <div class="tool-card bg-ration"><div class="icon-circle">🌾</div><h3>Ration Card</h3><p>Food Dept Portal</p></div>
+                </a>
+            </div>
+            <!-- Back Button at the Bottom (Red) -->
+            <div class="bottom-back-btn">
+                <button class="btn-danger" style="padding: 12px 35px; font-size: 16px;" onclick="showMainDashboard()">← Back to Home</button>
+            </div>
+        </div>
+
+        <!-- ================= CATEGORY 3: AI & WEB TOOLS MENU ================= -->
+        <div id="aiMenuView" class="container hidden">
+            <div class="section-header">
+                <h2>🚀 AI & WEB TOOLS</h2>
+            </div>
+            <div class="tools-grid">
+                <a href="https://aistudio.google.com/" target="_blank" class="card-link">
+                    <div class="tool-card bg-studio"><div class="icon-circle">🛠️</div><h3>AI Studio</h3><p>Advanced AI Tools</p></div>
+                </a>
+                <a href="https://gemini.google.com/" target="_blank" class="card-link">
+                    <div class="tool-card bg-gemini"><div class="icon-circle">🤖</div><h3>Google Gemini</h3><p>Smart Assistant</p></div>
+                </a>
+                <a href="https://chat.openai.com/" target="_blank" class="card-link">
+                    <div class="tool-card bg-chatgpt"><div class="icon-circle">💬</div><h3>ChatGPT</h3><p>OpenAI Chatbot</p></div>
+                </a>
+                <a href="https://www.facebook.com/" target="_blank" class="card-link">
+                    <div class="tool-card bg-facebook"><div class="icon-circle">🌐</div><h3>Facebook</h3><p>Social Media</p></div>
+                </a>
+            </div>
+            <!-- Back Button at the Bottom (Red) -->
+            <div class="bottom-back-btn">
+                <button class="btn-danger" style="padding: 12px 35px; font-size: 16px;" onclick="showMainDashboard()">← Back to Home</button>
+            </div>
+        </div>
+
+        <!-- ================= INNER TOOL: CASH MEMO (With Date) ================= -->
+        <div id="cashMemoSection" class="container hidden">
+            <div class="section-header no-print">
+                <h2>📝 Cash Memo</h2>
+            </div>
+            
+            <div class="memo-header">
+                <h2 style="text-align: center; margin-top:0; color:#003366;">DADA BHAI STORE</h2>
+                <!-- Date input added here -->
+                <div style="display: grid; grid-template-columns: 2fr 2fr 1fr; gap: 15px;">
+                    <input type="text" id="custName" placeholder="Customer Name">
+                    <input type="text" id="custAddress" placeholder="Customer Address">
+                    <input type="date" id="memoDate" title="Select Bill Date">
+                </div>
+            </div>
+
+            <div class="memo-grid no-print">
+                <div><label style="font-weight:bold;">Particulars</label><input type="text" id="itemName" placeholder="E.g. Rice, Dal"></div>
+                <div>
+                    <label style="font-weight:bold;">Unit</label>
+                    <select id="itemUnit">
+                        <option value="Kg">Kg</option><option value="Gm">Gm</option>
+                        <option value="Ltr">Ltr</option><option value="Ml">Ml</option>
+                        <option value="Pcs">Pcs</option><option value="Packet">Packet</option>
+                        <option value="Box">Box</option><option value="Dozen">Dozen</option>
+                    </select>
+                </div>
+                <div><label style="font-weight:bold;">Qty</label><input type="number" id="itemQty" placeholder="0"></div>
+                <div><label style="font-weight:bold;">Rate (৳)</label><input type="number" id="itemRate" placeholder="0"></div>
+                <div><label style="font-weight:bold;">Amount (৳)</label><input type="number" id="itemAmount" readonly style="background:#e9ecef; font-weight:bold;"></div>
+                <button class="btn-primary" onclick="addItemToBill()" style="margin-bottom:10px;">Add Item</button>
+            </div>
+
+            <table id="billTable">
+                <thead>
+                    <tr><th>Sl</th><th>Particulars</th><th>Unit</th><th>Qty</th><th>Rate</th><th>Amount</th><th class="no-print">Action</th></tr>
+                </thead>
+                <tbody id="billBody"></tbody>
+                <tfoot>
+                    <tr>
+                        <th colspan="5" style="text-align: right; background:#f4f6f9; color:#333;">Total Amount:</th>
+                        <th id="grandTotal" style="font-size: 20px; background:#f4f6f9; color:#e74c3c;">0</th>
+                        <th class="no-print" style="background:#f4f6f9;"></th>
+                    </tr>
+                </tfoot>
+            </table>
+
+            <div class="no-print" style="text-align: right;">
+                <button class="btn-primary" onclick="window.print()" style="margin-right: 10px;">🖨️ Download / Print</button>
+                <button class="btn-success" onclick="saveBill()">💾 Save Bill</button>
+            </div>
+
+            <!-- Back Button Bottom -->
+            <div class="bottom-back-btn no-print">
+                <button class="btn-danger" style="padding: 10px 30px; font-size: 16px;" onclick="openCategory('businessMenuView')">← Back</button>
+            </div>
+        </div>
+
+        <!-- ================= INNER TOOL: BILL LIST ================= -->
+        <div id="billListSection" class="container hidden">
+            <div class="section-header">
+                <h2>📂 Saved Bills</h2>
+            </div>
+            <table>
+                <thead>
+                    <tr><th>Date</th><th>Customer Name</th><th>Total Amount</th><th>Actions</th></tr>
+                </thead>
+                <tbody id="savedBillsBody"></tbody>
+            </table>
+            <!-- Back Button Bottom -->
+            <div class="bottom-back-btn">
+                <button class="btn-danger" style="padding: 10px 30px; font-size: 16px;" onclick="openCategory('businessMenuView')">← Back</button>
+            </div>
+        </div>
+
+        <!-- ================= INNER TOOL: LOAN CALCULATOR ================= -->
+        <div id="loanSection" class="container hidden">
+            <div class="section-header">
+                <h2>💰 Loan Interest Calculator</h2>
+            </div>
+            <div style="background: white; padding: 30px; border-radius: 12px; max-width: 500px; margin: 0 auto; box-shadow: 0 8px 20px rgba(0,0,0,0.1);">
+                <label style="font-weight:bold;">Principal Amount (Loan)</label><input type="number" id="loanAmt">
+                <label style="font-weight:bold; margin-top:10px;">Interest Rate (Yearly %)</label><input type="number" id="loanRate">
+                <label style="font-weight:bold; margin-top:10px;">Time (In Months)</label><input type="number" id="loanMonths">
+                <button class="btn-success" onclick="calculateLoan()" style="width: 100%; margin-top: 15px; font-size:16px;">Calculate</button>
+                
+                <h3 style="margin-top: 25px; border-top: 1px solid #eee; padding-top:15px;">Results:</h3>
+                <p style="font-size: 18px;">Total Interest: <b id="resInterest" style="color:#e74c3c;">0</b> ৳</p>
+                <p style="font-size: 18px;">Total Amount to Pay: <b id="resTotal" style="color:#27ae60;">0</b> ৳</p>
+            </div>
+            <!-- Back Button Bottom -->
+            <div class="bottom-back-btn">
+                <button class="btn-danger" style="padding: 10px 30px; font-size: 16px;" onclick="openCategory('businessMenuView')">← Back</button>
+            </div>
+        </div>
+
+        <!-- ================= INNER TOOL: CALENDAR (English & Bengali) ================= -->
+        <div id="calendarSection" class="container hidden">
+            <div class="section-header">
+                <h2>📅 English & Bengali Calendar</h2>
+            </div>
+            <div class="tools-grid">
+                <!-- English Calendar -->
+                <a href="https://www.timeanddate.com/calendar/?country=9" target="_blank" class="card-link">
+                    <div class="tool-card bg-memo">
+                        <div class="icon-circle">📅</div>
+                        <h3>English Calendar</h3>
+                        <p>View Upcoming Years (2024 - 2026)</p>
+                    </div>
+                </a>
+                <!-- Bengali Calendar -->
+                <a href="https://www.prokerala.com/general/calendar/bengalicalendar.php" target="_blank" class="card-link">
+                    <div class="tool-card bg-aadhaar">
+                        <div class="icon-circle">🕉️</div>
+                        <h3>Bengali Calendar</h3>
+                        <p>View Panjika Years (1431 - 1433)</p>
+                    </div>
+                </a>
+            </div>
+            <!-- Back Button Bottom -->
+            <div class="bottom-back-btn">
+                <button class="btn-danger" style="padding: 10px 30px; font-size: 16px;" onclick="openCategory('businessMenuView')">← Back</button>
+            </div>
+        </div>
+
+    </div> <!-- End Main App Wrap -->
+
+    <!-- ================= FULL SCREEN CALCULATOR ================= -->
+    <div id="calcPopup" class="hidden">
+        <div class="calc-body">
+            <div style="text-align: right; margin-bottom: 10px;">
+                <button class="btn-danger" onclick="closeCalculator()" style="padding: 8px 12px;">Close ✖</button>
+            </div>
+            <input type="text" id="calcScreen" class="calc-display" readonly>
+            <div class="calc-keys">
+                <button class="clear" onclick="calcClear()">C</button>
+                <button class="op" onclick="calcInput('/')">÷</button>
+                <button class="op" onclick="calcInput('*')">×</button>
+                <button onclick="calcInput('7')">7</button>
+                <button onclick="calcInput('8')">8</button>
+                <button onclick="calcInput('9')">9</button>
+                <button class="op" onclick="calcInput('-')">-</button>
+                <button onclick="calcInput('4')">4</button>
+                <button onclick="calcInput('5')">5</button>
+                <button onclick="calcInput('6')">6</button>
+                <button class="op" onclick="calcInput('+')">+</button>
+                <button onclick="calcInput('1')">1</button>
+                <button onclick="calcInput('2')">2</button>
+                <button onclick="calcInput('3')">3</button>
+                <button class="equal" onclick="calcResult()">=</button>
+                <button onclick="calcInput('0')" style="grid-column: span 2;">0</button>
+                <button onclick="calcInput('.')">.</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- LIVE CLOCK LOGIC ---
+        function updateTime() {
+            const now = new Date();
+            const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true };
+            document.getElementById('liveClock').innerText = now.toLocaleString('en-IN', options);
+        }
+        setInterval(updateTime, 1000); // প্রতি সেকেন্ডে আপডেট হবে
+        updateTime();
+
+        // --- 1. Login Logic ---
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            let id = document.getElementById('userId').value;
+            let pass = document.getElementById('password').value;
+            if (id === 'DADABHAISTORE' && pass === 'NITAISEN11@') {
+                document.getElementById('loginSection').classList.add('hidden');
+                document.getElementById('appSection').classList.remove('hidden');
+            } else {
+                alert('Invalid ID or Password!');
+            }
+        });
+
+        function logout() {
+            document.getElementById('appSection').classList.add('hidden');
+            document.getElementById('loginSection').classList.remove('hidden');
+            document.getElementById('userId').value = '';
+            document.getElementById('password').value = '';
+            showMainDashboard(); 
+        }
+
+        // --- 2. Navigation Flow ---
+        function hideAllViews() {
+            let views = ['mainDashboardView', 'businessMenuView', 'officialMenuView', 'aiMenuView', 'cashMemoSection', 'billListSection', 'loanSection', 'calendarSection'];
+            views.forEach(view => document.getElementById(view).classList.add('hidden'));
+        }
+
+        function showMainDashboard() { 
+            hideAllViews(); 
+            document.getElementById('mainDashboardView').classList.remove('hidden'); 
+        }
+
+        function openCategory(categoryId) { 
+            hideAllViews(); 
+            document.getElementById(categoryId).classList.remove('hidden'); 
+        }
+
+        function showTool(toolId, parentMenuId) {
+            hideAllViews();
+            document.getElementById(toolId).classList.remove('hidden');
+            if(toolId === 'billListSection') loadSavedBills();
+            if(toolId === 'cashMemoSection') {
+                // ক্যাশ মেমো খুললে আজকের তারিখ অটোমেটিক সেট হবে
+                document.getElementById('memoDate').valueAsDate = new Date();
+            }
+        }
+
+        // --- 3. Cash Memo Logic ---
+        let currentItems = [];
+
+        document.getElementById('itemQty').addEventListener('input', updateItemAmount);
+        document.getElementById('itemRate').addEventListener('input', updateItemAmount);
+
+        function updateItemAmount() {
+            let qty = parseFloat(document.getElementById('itemQty').value) || 0;
+            let rate = parseFloat(document.getElementById('itemRate').value) || 0;
+            document.getElementById('itemAmount').value = (qty * rate).toFixed(2);
+        }
+
+        function addItemToBill() {
+            let name = document.getElementById('itemName').value.trim();
+            let unit = document.getElementById('itemUnit').value;
+            let qty = document.getElementById('itemQty').value;
+            let rate = document.getElementById('itemRate').value;
+            let amount = document.getElementById('itemAmount').value;
+
+            if(!name || !qty || !rate) { alert('Please fill item details properly!'); return; }
+
+            let exists = currentItems.some(item => item.name.toLowerCase() === name.toLowerCase());
+            if(exists) {
+                alert('This item is already added to the bill! (একবার এন্ট্রি হয়েছে)');
+                return;
+            }
+
+            currentItems.push({ name, unit, qty, rate, amount });
+            renderBillTable();
+            
+            document.getElementById('itemName').value = '';
+            document.getElementById('itemQty').value = '';
+            document.getElementById('itemRate').value = '';
+            document.getElementById('itemAmount').value = '';
+        }
+
+        function removeBillItem(index) {
+            currentItems.splice(index, 1);
+            renderBillTable();
+        }
+
+        function renderBillTable() {
+            let tbody = document.getElementById('billBody');
+            tbody.innerHTML = '';
+            let total = 0;
+
+            currentItems.forEach((item, index) => {
+                total += parseFloat(item.amount);
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td style="font-weight:bold;">${item.name}</td>
+                        <td>${item.unit}</td>
+                        <td>${item.qty}</td>
+                        <td>${item.rate}</td>
+                        <td style="font-weight:bold; color:#003366;">${item.amount}</td>
+                        <td class="no-print"><button class="btn-danger" onclick="removeBillItem(${index})" style="padding: 5px 10px;">✖</button></td>
+                    </tr>
+                `;
+            });
+            document.getElementById('grandTotal').innerText = total.toFixed(2);
+        }
+
+        function saveBill() {
+            let custName = document.getElementById('custName').value || 'Unknown Customer';
+            let total = document.getElementById('grandTotal').innerText;
+            // ইনপুট করা তারিখ নিচ্ছে
+            let billDate = document.getElementById('memoDate').value || new Date().toLocaleDateString();
+
+            if(currentItems.length === 0) { alert('No items to save!'); return; }
+
+            let newBill = {
+                id: Date.now(),
+                date: billDate,
+                customer: custName,
+                total: total,
+                items: currentItems
+            };
+
+            let bills = JSON.parse(localStorage.getItem('dadaBills')) || [];
+            bills.push(newBill);
+            localStorage.setItem('dadaBills', JSON.stringify(bills));
+
+            alert('Bill Saved Successfully!');
+            
+            currentItems = [];
+            document.getElementById('custName').value = '';
+            document.getElementById('custAddress').value = '';
+            renderBillTable();
+        }
+
+        // --- 4. Saved Bills Logic ---
+        function loadSavedBills() {
+            let bills = JSON.parse(localStorage.getItem('dadaBills')) || [];
+            let tbody = document.getElementById('savedBillsBody');
+            tbody.innerHTML = '';
+
+            bills.forEach((bill, index) => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td style="font-weight:bold; color:#003366;">${bill.date}</td>
+                        <td style="font-weight:bold;">${bill.customer}</td>
+                        <td style="font-weight:bold; color:#27ae60;">৳ ${bill.total}</td>
+                        <td>
+                            <button class="btn-danger" onclick="deleteBill(${index})">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function deleteBill(index) {
+            if(confirm("Are you sure you want to delete this bill?")) {
+                let bills = JSON.parse(localStorage.getItem('dadaBills')) || [];
+                bills.splice(index, 1);
+                localStorage.setItem('dadaBills', JSON.stringify(bills));
+                loadSavedBills();
+            }
+        }
+
+        // --- 5. Loan Calculator Logic ---
+        function calculateLoan() {
+            let p = parseFloat(document.getElementById('loanAmt').value) || 0;
+            let r = parseFloat(document.getElementById('loanRate').value) || 0;
+            let t = parseFloat(document.getElementById('loanMonths').value) || 0; 
+
+            let timeInYears = t / 12;
+            let interest = (p * r * timeInYears) / 100;
+            let total = p + interest;
+
+            document.getElementById('resInterest').innerText = interest.toFixed(2);
+            document.getElementById('resTotal').innerText = total.toFixed(2);
+        }
+
+        // --- 6. Full Screen Calculator Logic ---
+        let calcScreen = document.getElementById('calcScreen');
+        
+        function openCalculator() { document.getElementById('calcPopup').classList.remove('hidden'); }
+        function closeCalculator() { document.getElementById('calcPopup').classList.add('hidden'); calcClear(); }
+        
+        function calcInput(val) { calcScreen.value += val; }
+        function calcClear() { calcScreen.value = ''; }
+        function calcResult() {
+            try { calcScreen.value = eval(calcScreen.value); } 
+            catch (e) { calcScreen.value = 'Error'; }
+        }
+    </script>
+</body>
+</html>
